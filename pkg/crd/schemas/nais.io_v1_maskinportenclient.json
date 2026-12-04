@@ -16,6 +16,12 @@
     "spec": {
       "description": "MaskinportenClientSpec defines the desired state of MaskinportenClient",
       "properties": {
+        "accessTokenLifetime": {
+          "default": 3600,
+          "description": "AccessTokenLifetime is the maximum lifetime in seconds for access tokens issued to this client.\nThe actual lifetime is also limited by the requested scopes.",
+          "minimum": 1,
+          "type": "integer"
+        },
         "clientName": {
           "description": "ClientName is the client name to be registered at DigDir.\nIt is shown during login for user-centric flows, and is otherwise a human-readable way to differentiate between clients at DigDir's self-service portal.",
           "type": "string"

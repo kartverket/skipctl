@@ -81,6 +81,32 @@
                   "format": "int32",
                   "type": "integer"
                 },
+                "http2KeepAlive": {
+                  "description": "Configure HTTP/2 PING frames for upstream connections.",
+                  "properties": {
+                    "interval": {
+                      "description": "Send HTTP/2 PING frames at this interval.",
+                      "type": "string",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "must be a valid duration greater than 1ms",
+                          "rule": "duration(self) >= duration('1ms')"
+                        }
+                      ]
+                    },
+                    "timeout": {
+                      "description": "How long to wait for a response to an HTTP/2 PING frame before closing the connection.",
+                      "type": "string",
+                      "x-kubernetes-validations": [
+                        {
+                          "message": "must be a valid duration greater than 1ms",
+                          "rule": "duration(self) >= duration('1ms')"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
                 "http2MaxRequests": {
                   "description": "Maximum number of active requests to a destination.",
                   "format": "int32",
@@ -225,6 +251,32 @@
                         "format": "int32",
                         "type": "integer"
                       },
+                      "http2KeepAlive": {
+                        "description": "Configure HTTP/2 PING frames for upstream connections.",
+                        "properties": {
+                          "interval": {
+                            "description": "Send HTTP/2 PING frames at this interval.",
+                            "type": "string",
+                            "x-kubernetes-validations": [
+                              {
+                                "message": "must be a valid duration greater than 1ms",
+                                "rule": "duration(self) >= duration('1ms')"
+                              }
+                            ]
+                          },
+                          "timeout": {
+                            "description": "How long to wait for a response to an HTTP/2 PING frame before closing the connection.",
+                            "type": "string",
+                            "x-kubernetes-validations": [
+                              {
+                                "message": "must be a valid duration greater than 1ms",
+                                "rule": "duration(self) >= duration('1ms')"
+                              }
+                            ]
+                          }
+                        },
+                        "type": "object"
+                      },
                       "http2MaxRequests": {
                         "description": "Maximum number of active requests to a destination.",
                         "format": "int32",
@@ -364,6 +416,13 @@
               "tls": {
                 "description": "Set of TLS related options that will enable TLS termination on the sidecar for requests originating from outside the mesh.",
                 "properties": {
+                  "alpnProtocols": {
+                    "description": "Optional: If specified, the ALPN protocols advertised by the proxy during the TLS handshake are overridden with this list.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "caCertCredentialName": {
                     "description": "For mutual TLS, the name of the secret or the configmap that holds CA certificates.",
                     "type": "string"
@@ -396,8 +455,20 @@
                     "minItems": 1,
                     "type": "array"
                   },
+                  "ecdhCurves": {
+                    "description": "Optional: If specified, only support the specified ecdh curves.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "httpsRedirect": {
                     "description": "If set to true, the load balancer will send a 301 redirect for all http connections, asking the clients to use HTTPS.",
+                    "type": "boolean"
+                  },
+                  "insecureSkipVerify": {
+                    "description": "Optional: If set to true, the proxy will try to validate the certificate, but even if the validation fails, it will allow the connection through.",
+                    "nullable": true,
                     "type": "boolean"
                   },
                   "maxProtocolVersion": {

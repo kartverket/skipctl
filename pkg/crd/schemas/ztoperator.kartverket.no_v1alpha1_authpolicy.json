@@ -21,16 +21,20 @@
           "items": {
             "type": "string"
           },
+          "maxItems": 32,
+          "minItems": 1,
           "type": "array",
           "x-kubernetes-list-type": "set"
         },
         "allowedAudiences": {
-          "description": "AllowedAudiences defines the allowed audience (`aud`) values in the JWT.\nAt least one of the listed audience values must be present in the token's `aud` claim for validation to succeed.\n\nThe normative behaviour for an OAuth / OIDC-compliant identity provider is to validate the presence of one or more client IDs as allowed audiences.",
+          "description": "AllowedAudiences defines the allowed audience (`aud`) values in the JWT.\nIf multiple audiences are configured, a token is accepted when at least one configured value\nmatches an audience in the token's `aud` claim.",
           "items": {
             "description": "AllowedAudience defines an audience that is validated against the `aud` claim in the JWT.\nAn audience can be defined as a static value or retrieved from a kubernetes resource.",
             "properties": {
               "value": {
                 "description": "Value specifies a static audience value.",
+                "maxLength": 1024,
+                "minLength": 1,
                 "type": "string"
               },
               "valueFrom": {
@@ -41,12 +45,14 @@
                     "properties": {
                       "key": {
                         "description": "Key specifies the data entry name within the ConfigMap/Secret; must follow key naming rules.",
+                        "maxLength": 253,
                         "minLength": 1,
                         "pattern": "^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$",
                         "type": "string"
                       },
                       "name": {
                         "description": "Name specifies the name of the ConfigMap/Secret; must satisfy DNS-1123 subdomain naming.",
+                        "maxLength": 253,
                         "minLength": 1,
                         "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
                         "type": "string"
@@ -63,12 +69,14 @@
                     "properties": {
                       "key": {
                         "description": "Key specifies the data entry name within the ConfigMap/Secret; must follow key naming rules.",
+                        "maxLength": 253,
                         "minLength": 1,
                         "pattern": "^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$",
                         "type": "string"
                       },
                       "name": {
                         "description": "Name specifies the name of the ConfigMap/Secret; must satisfy DNS-1123 subdomain naming.",
+                        "maxLength": 253,
                         "minLength": 1,
                         "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
                         "type": "string"
@@ -110,6 +118,8 @@
               }
             ]
           },
+          "maxItems": 32,
+          "minItems": 1,
           "type": "array"
         },
         "authRules": {
@@ -146,6 +156,8 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 64,
+                "minItems": 1,
                 "type": "array",
                 "x-kubernetes-list-type": "set"
               },
@@ -156,6 +168,8 @@
                   "properties": {
                     "claim": {
                       "description": "Claim specifies the name of the JWT claim to check.",
+                      "maxLength": 128,
+                      "minLength": 1,
                       "type": "string"
                     },
                     "values": {
@@ -163,6 +177,8 @@
                       "items": {
                         "type": "string"
                       },
+                      "maxItems": 64,
+                      "minItems": 1,
                       "type": "array",
                       "x-kubernetes-list-type": "set"
                     }
@@ -173,6 +189,8 @@
                   ],
                   "type": "object"
                 },
+                "maxItems": 16,
+                "minItems": 1,
                 "type": "array"
               }
             },
@@ -181,6 +199,8 @@
             ],
             "type": "object"
           },
+          "maxItems": 64,
+          "minItems": 1,
           "type": "array"
         },
         "autoLogin": {
@@ -205,20 +225,24 @@
               ]
             },
             "loginPath": {
-              "description": "LoginPath specifies a list of URI paths that should trigger the auto-login behavior.\nWhen a request matches any of these paths, the user will be redirected to log in if not already authenticated.",
+              "description": "LoginPath specifies a single path that triggers auto-login behavior.\nAuto-login is also triggered for endpoints that require authentication,\nunless the matching `authRules` entry sets `denyRedirect: true`.\nRequests matching this path will redirect unauthenticated users to log in.",
+              "maxLength": 1024,
               "pattern": "^/.*$",
               "type": "string"
             },
             "logoutPath": {
               "description": "LogoutPath specifies which URI to redirect the user to when signing out.\nThis will end the session for the application and also redirect the user\nto log out towards the configured identity provider (RP-initiated logout).\nIf omitted, a default path of /logout is used.",
+              "maxLength": 1024,
               "type": "string"
             },
             "postLogoutRedirectUri": {
               "description": "PostLogoutRedirectURI specifies which URI to redirect the user to after\nsuccessfully signed out towards the configured identity provider (RP-initiated logout).\nIf omitted, no post_logout_redirect_uri will be used.",
+              "maxLength": 2048,
               "type": "string"
             },
             "redirectPath": {
               "description": "RedirectPath specifies which path to redirect the user to after completing the OIDC flow.\nIf omitted, a default path of /oauth2/callback is used.",
+              "maxLength": 1024,
               "type": "string"
             },
             "scopes": {
@@ -226,6 +250,8 @@
               "items": {
                 "type": "string"
               },
+              "maxItems": 32,
+              "minItems": 1,
               "type": "array"
             }
           },
@@ -245,6 +271,8 @@
                 "properties": {
                   "claim": {
                     "description": "Claim specifies the name of the JWT claim to check.",
+                    "maxLength": 128,
+                    "minLength": 1,
                     "type": "string"
                   },
                   "values": {
@@ -252,6 +280,8 @@
                     "items": {
                       "type": "string"
                     },
+                    "maxItems": 64,
+                    "minItems": 1,
                     "type": "array",
                     "x-kubernetes-list-type": "set"
                   }
@@ -262,6 +292,8 @@
                 ],
                 "type": "object"
               },
+              "maxItems": 16,
+              "minItems": 1,
               "type": "array"
             }
           },
@@ -314,6 +346,8 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 64,
+                "minItems": 1,
                 "type": "array",
                 "x-kubernetes-list-type": "set"
               }
@@ -323,6 +357,8 @@
             ],
             "type": "object"
           },
+          "maxItems": 64,
+          "minItems": 1,
           "type": "array"
         },
         "oAuthCredentials": {
@@ -330,23 +366,39 @@
           "properties": {
             "clientIDKey": {
               "description": "ClientIDKey specifies the data key to access the client ID.",
+              "maxLength": 253,
+              "minLength": 1,
               "type": "string"
             },
             "clientSecretKey": {
-              "description": "ClientSecretKey specifies the data key to access the client secret.",
+              "description": "ClientSecretKey specifies the data key to access the client secret.\nExactly one of ClientSecretKey or PrivateJwkKey must be set.",
+              "maxLength": 253,
+              "minLength": 1,
+              "type": "string"
+            },
+            "privateJwkKey": {
+              "description": "PrivateJwkKey specifies the data key to access the private JSON Web Key (JWK).\nExactly one of ClientSecretKey or PrivateJwkKey must be set.",
+              "maxLength": 253,
+              "minLength": 1,
               "type": "string"
             },
             "secretRef": {
               "description": "SecretRef specifies the name of the kubernetes secret.",
+              "maxLength": 253,
               "type": "string"
             }
           },
           "required": [
             "clientIDKey",
-            "clientSecretKey",
             "secretRef"
           ],
-          "type": "object"
+          "type": "object",
+          "x-kubernetes-validations": [
+            {
+              "message": "exactly one of 'clientSecretKey' or 'privateJwkKey' must be set",
+              "rule": "has(self.clientSecretKey) != has(self.privateJwkKey)"
+            }
+          ]
         },
         "outputClaimToHeaders": {
           "description": "OutputClaimsToHeaders specifies a list of operations to copy the claim to HTTP headers on a successfully verified token.\nThe header specified in each operation in the list must be unique. Nested claims of type string/int/bool is supported as well.\nIf the claim is an object or array, it will be added to the header as a base64-encoded JSON string.",
@@ -372,6 +424,8 @@
             ],
             "type": "object"
           },
+          "maxItems": 32,
+          "minItems": 1,
           "type": "array"
         },
         "selector": {
@@ -402,7 +456,9 @@
           "type": "object"
         },
         "wellKnownURI": {
-          "description": "WellKnownURI specifies the URi to the identity provider's discovery document (also known as well-known endpoint).",
+          "description": "WellKnownURI specifies the URi to the identity provider's discovery document (also known as well-known endpoint).\nThe value must be a well-formed http or https URL.",
+          "maxLength": 2048,
+          "pattern": "^https?://.+",
           "type": "string"
         }
       },
@@ -484,6 +540,26 @@
           },
           "type": "array"
         },
+        "istioAmbientConfig": {
+          "description": "IstioAmbientConfig holds the relevant configuration if the AuthPolicy selects workloads",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "envoyBootstrap": {
+              "properties": {
+                "configMapKey": {
+                  "type": "string"
+                },
+                "configMapName": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
         "message": {
           "type": "string"
         },
@@ -492,6 +568,12 @@
           "type": "integer"
         },
         "phase": {
+          "description": "Phase is the observed lifecycle phase of an AuthPolicy.",
+          "enum": [
+            "Pending",
+            "Ready",
+            "Failed"
+          ],
           "type": "string"
         },
         "ready": {

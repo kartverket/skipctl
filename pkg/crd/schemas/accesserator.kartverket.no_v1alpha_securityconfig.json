@@ -630,6 +630,58 @@
             "enabled": {
               "description": "Enabled indicates whether OPA should be configured for the application.",
               "type": "boolean"
+            },
+            "requestPolicy": {
+              "description": "RequestPolicy enables per-request evaluation against the OPA sidecar via Envoy's external authorization\n(ext_authz) filter. When configured, every incoming request to the application is sent to OPA for\npolicy evaluation before it reaches the application container. The rego policy decides the outcome,\nwhich may be authorization (allow/deny) or request enrichment (e.g. adding headers).",
+              "properties": {
+                "enabled": {
+                  "description": "Enabled indicates whether Envoy should call the OPA sidecar for external authorization on each\nrequest. When false, no EnvoyFilter is installed and requests bypass OPA evaluation entirely.",
+                  "type": "boolean"
+                },
+                "endpoint": {
+                  "description": "Endpoint is the OPA Data API endpoint that Envoy queries for each request. It must start with\n`/v1/data` and be followed by the slash-separated package/rule path of the rego rule to evaluate\n(e.g. `/v1/data/envoy/authz/allow`). The referenced rule must be defined in one of the loaded\nbundles.",
+                  "pattern": "^/v1/data(/[a-z_][a-z0-9_]*)+$",
+                  "type": "string"
+                },
+                "failureMode": {
+                  "description": "FailureMode determines how Envoy handles requests when the OPA sidecar is unreachable or returns\nan error (e.g. HTTP 5xx). `DENY` fails closed and rejects the request, which is the\nsafe choice when OPA is used for authorization. `FORWARD` fails open and lets the request through\nto the application; only use this when OPA is used purely for enrichment or non-critical checks,\nnever for authorization decisions.\nDefaults to DENY.",
+                  "enum": [
+                    "FORWARD",
+                    "DENY"
+                  ],
+                  "type": "string"
+                },
+                "requestBody": {
+                  "description": "RequestBody specifies whether to include the request body in the ext_authz gRPC request to OPA. This is\nrequired if the rego policy needs to evaluate the request body.",
+                  "properties": {
+                    "include": {
+                      "description": "Include indicates whether Envoy should include the request body in the call made by the ext_authz filter to the\nOPA sidecar.",
+                      "type": "boolean"
+                    },
+                    "maxRequestBodyBytes": {
+                      "description": "MaxRequestBodyBytes sets the maximum size of a message body that Envoy will hold in memory. Envoy will return\nHTTP 413 and will not initiate the authorization process when the buffer reaches the size set in this field.\nThis maximum limit will apply to all requests the application receives.",
+                      "maximum": 1048576,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "include"
+                  ],
+                  "type": "object",
+                  "x-kubernetes-validations": [
+                    {
+                      "message": ".maxRequestBodyBytes must be set when .include is true",
+                      "rule": "!self.include || has(self.maxRequestBodyBytes)"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "enabled",
+                "endpoint"
+              ],
+              "type": "object"
             }
           },
           "required": [

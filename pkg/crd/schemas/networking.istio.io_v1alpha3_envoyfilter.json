@@ -159,6 +159,10 @@
                           "transportProtocol": {
                             "description": "Applies only to `SIDECAR_INBOUND` context.",
                             "type": "string"
+                          },
+                          "transportSocket": {
+                            "description": "If non-empty, the name of the transport socket the filter chain is configured with.",
+                            "type": "string"
                           }
                         },
                         "type": "object"
@@ -328,7 +332,7 @@
                     "type": "string"
                   },
                   "operation": {
-                    "description": "Determines how the patch should be applied.\n\nValid Options: MERGE, ADD, REMOVE, INSERT_BEFORE, INSERT_AFTER, INSERT_FIRST, REPLACE",
+                    "description": "Determines how the patch should be applied.\n\nValid Options: MERGE, ADD, REMOVE, INSERT_BEFORE, INSERT_AFTER, INSERT_FIRST, REPLACE, MERGE_AND_REPLACE_LIST",
                     "enum": [
                       "INVALID",
                       "MERGE",
@@ -337,7 +341,8 @@
                       "INSERT_BEFORE",
                       "INSERT_AFTER",
                       "INSERT_FIRST",
-                      "REPLACE"
+                      "REPLACE",
+                      "MERGE_AND_REPLACE_LIST"
                     ],
                     "type": "string"
                   },

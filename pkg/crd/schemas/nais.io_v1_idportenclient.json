@@ -17,10 +17,16 @@
       "description": "IDPortenClientSpec defines the desired state of IDPortenClient",
       "properties": {
         "accessTokenLifetime": {
+          "default": 3600,
           "description": "AccessTokenLifetime is the maximum lifetime in seconds for the returned access_token from ID-porten.",
           "maximum": 3600,
           "minimum": 1,
           "type": "integer"
+        },
+        "backchannelLogoutURI": {
+          "description": "BackchannelLogoutURI is the URL that ID-porten sends a logout token to (server-to-server) whenever the user logs out of a session that the client participates in.\nThe domain must match the domain of one of the client's redirect URIs.",
+          "pattern": "^https://.+$",
+          "type": "string"
         },
         "clientName": {
           "description": "ClientName is the client name to be registered at DigDir.\nIt is shown during login for user-centric flows, and is otherwise a human-readable way to differentiate between clients at DigDir's self-service portal.",
@@ -73,6 +79,13 @@
           },
           "type": "array"
         },
+        "refreshTokenLifetime": {
+          "default": 7200,
+          "description": "RefreshTokenLifetime is the lifetime in seconds for the returned refresh_token from ID-porten.\nMust be greater than AccessTokenLifetime, and less than or equal to SessionLifetime.\nDefaults to 7200 seconds independently of SessionLifetime.",
+          "maximum": 28800,
+          "minimum": 1,
+          "type": "integer"
+        },
         "scopes": {
           "description": "Register different oauth2 Scopes on your client.\nYou will not be able to add a scope to your client that conflicts with the client's IntegrationType.\nFor example, you can not add a scope that is limited to the IntegrationType `krr` of integrationType `idporten`, and vice versa.\n\nDefault for IntegrationType `krr` = (\"krr:global/kontaktinformasjon.read\", \"krr:global/digitalpost.read\")\nDefault for IntegrationType `idporten` = (\"openid\", \"profile\")\nIntegrationType `api_klient` have no Default, checkout Digdir documentation.",
           "items": {
@@ -85,6 +98,7 @@
           "type": "string"
         },
         "sessionLifetime": {
+          "default": 7200,
           "description": "SessionLifetime is the maximum session lifetime in seconds for a logged in end-user for this client.",
           "maximum": 28800,
           "minimum": 3600,
@@ -100,7 +114,17 @@
         "redirectURIs",
         "secretName"
       ],
-      "type": "object"
+      "type": "object",
+      "x-kubernetes-validations": [
+        {
+          "message": "accessTokenLifetime must be less than refreshTokenLifetime",
+          "rule": "self.accessTokenLifetime < self.refreshTokenLifetime"
+        },
+        {
+          "message": "refreshTokenLifetime must be less than or equal to sessionLifetime",
+          "rule": "self.refreshTokenLifetime <= self.sessionLifetime"
+        }
+      ]
     },
     "status": {
       "description": "DigdiratorStatus defines the observed state of Current Client",
