@@ -66,6 +66,13 @@
               "tls": {
                 "description": "Set of TLS related options that govern the server's behavior.",
                 "properties": {
+                  "alpnProtocols": {
+                    "description": "Optional: If specified, the ALPN protocols advertised by the proxy during the TLS handshake are overridden with this list.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "caCertCredentialName": {
                     "description": "For mutual TLS, the name of the secret or the configmap that holds CA certificates.",
                     "type": "string"
@@ -98,8 +105,20 @@
                     "minItems": 1,
                     "type": "array"
                   },
+                  "ecdhCurves": {
+                    "description": "Optional: If specified, only support the specified ecdh curves.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "httpsRedirect": {
                     "description": "If set to true, the load balancer will send a 301 redirect for all http connections, asking the clients to use HTTPS.",
+                    "type": "boolean"
+                  },
+                  "insecureSkipVerify": {
+                    "description": "Optional: If set to true, the proxy will try to validate the certificate, but even if the validation fails, it will allow the connection through.",
+                    "nullable": true,
                     "type": "boolean"
                   },
                   "maxProtocolVersion": {
