@@ -17,10 +17,16 @@
       "description": "AnsattportenClientSpec defines the desired state of AnsattportenClient.\nAnsattporten is a login service for employees acting on behalf of an organization.\nA client is registered the same way as an ID-porten login client, with the following\nexceptions:\n- Integration type is fixed to `ansattporten`\n- Scopes are fixed to (\"openid\", \"profile\")\n- SSODisabled is omitted because Ansattporten enforced sso_disabled=true for all clients",
       "properties": {
         "accessTokenLifetime": {
+          "default": 3600,
           "description": "AccessTokenLifetime is the maximum lifetime in seconds for the returned access_token from Ansattporten.",
           "maximum": 3600,
           "minimum": 1,
           "type": "integer"
+        },
+        "backchannelLogoutURI": {
+          "description": "BackchannelLogoutURI is the URL that Ansattporten sends a logout token to (server-to-server) whenever the user logs out of a session that the client participates in.\nThe domain must match the domain of one of the client's redirect URIs.",
+          "pattern": "^https://.+$",
+          "type": "string"
         },
         "clientName": {
           "description": "ClientName is the client name to be registered at DigDir.\nIt is shown during login, and is otherwise a human-readable way to differentiate between clients at DigDir's self-service portal.",
@@ -53,11 +59,19 @@
           "minItems": 1,
           "type": "array"
         },
+        "refreshTokenLifetime": {
+          "default": 7200,
+          "description": "RefreshTokenLifetime is the lifetime in seconds for the returned refresh_token from Ansattporten.\nMust be greater than AccessTokenLifetime, and less than or equal to SessionLifetime.\nDefaults to 7200 seconds independently of SessionLifetime.",
+          "maximum": 28800,
+          "minimum": 1,
+          "type": "integer"
+        },
         "secretName": {
           "description": "SecretName is the name of the resulting Secret resource to be created.",
           "type": "string"
         },
         "sessionLifetime": {
+          "default": 7200,
           "description": "SessionLifetime is the maximum session lifetime in seconds for a logged in end-user for this client.",
           "maximum": 28800,
           "minimum": 3600,
@@ -69,7 +83,17 @@
         "redirectURIs",
         "secretName"
       ],
-      "type": "object"
+      "type": "object",
+      "x-kubernetes-validations": [
+        {
+          "message": "accessTokenLifetime must be less than refreshTokenLifetime",
+          "rule": "self.accessTokenLifetime < self.refreshTokenLifetime"
+        },
+        {
+          "message": "refreshTokenLifetime must be less than or equal to sessionLifetime",
+          "rule": "self.refreshTokenLifetime <= self.sessionLifetime"
+        }
+      ]
     },
     "status": {
       "description": "DigdiratorStatus defines the observed state of Current Client",
