@@ -1,7 +1,8 @@
 FROM alpine
 RUN apk add libcap
 
-COPY skipctl /skipctl
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/skipctl /skipctl
 RUN setcap cap_net_raw+ep /skipctl
 
 USER 150:150
