@@ -34,6 +34,9 @@ package crd
 // Accesserator CRD
 //go:generate crdjson -outdir=./schemas -url=https://raw.githubusercontent.com/kartverket/accesserator/refs/heads/main/config/crd/bases/accesserator.kartverket.no_securityconfigs.yaml
 
+// Altinnator CRD
+//go:generate crdjson -outdir=./schemas -url=https://raw.githubusercontent.com/kartverket/altinnator/refs/heads/main/config/crd/bases/altinnator.kartverket.no_maskinportenschemaresources.yaml
+
 // Accesserator dependencies down below
 //go:generate crdjson -outdir=./schemas -url=https://raw.githubusercontent.com/nais/liberator/refs/heads/main/config/crd/bases/nais.io_jwkers.yaml
 

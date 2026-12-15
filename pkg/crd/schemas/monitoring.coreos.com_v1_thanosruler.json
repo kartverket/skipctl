@@ -3660,6 +3660,30 @@
               "followRedirects": {
                 "type": "boolean"
               },
+              "googleIAM": {
+                "properties": {
+                  "credentials": {
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "default": "",
+                        "type": "string"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "key"
+                    ],
+                    "type": "object",
+                    "x-kubernetes-map-type": "atomic"
+                  }
+                },
+                "type": "object"
+              },
               "headers": {
                 "additionalProperties": {
                   "type": "string"
@@ -3689,6 +3713,14 @@
                   }
                 },
                 "type": "object"
+              },
+              "mode": {
+                "enum": [
+                  "None",
+                  "Stateless",
+                  "StatelessST"
+                ],
+                "type": "string"
               },
               "name": {
                 "type": "string"
@@ -3994,6 +4026,7 @@
                     "type": "string"
                   },
                   "capacity": {
+                    "minimum": 0,
                     "type": "integer"
                   },
                   "maxBackoff": {
@@ -4004,9 +4037,11 @@
                     "type": "integer"
                   },
                   "maxSamplesPerSend": {
+                    "minimum": 0,
                     "type": "integer"
                   },
                   "maxShards": {
+                    "minimum": 0,
                     "type": "integer"
                   },
                   "minBackoff": {
@@ -4014,6 +4049,7 @@
                     "type": "string"
                   },
                   "minShards": {
+                    "minimum": 0,
                     "type": "integer"
                   },
                   "retryOnRateLimit": {
@@ -4022,9 +4058,23 @@
                   "sampleAgeLimit": {
                     "pattern": "^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$",
                     "type": "string"
+                  },
+                  "shardByLabels": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "x-kubernetes-list-type": "set"
                   }
                 },
-                "type": "object"
+                "type": "object",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "minShards must be less than or equal to maxShards (50 if unset or zero)",
+                    "rule": "has(self.minShards) ? self.minShards <= (has(self.maxShards) && self.maxShards != 0 ? self.maxShards : 50) : true"
+                  }
+                ]
               },
               "remoteTimeout": {
                 "pattern": "^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$",
@@ -4091,6 +4141,10 @@
                     ],
                     "type": "object",
                     "x-kubernetes-map-type": "atomic"
+                  },
+                  "serviceName": {
+                    "minLength": 1,
+                    "type": "string"
                   },
                   "useFIPSSTSEndpoint": {
                     "type": "boolean"
@@ -4314,7 +4368,17 @@
             "required": [
               "url"
             ],
-            "type": "object"
+            "type": "object",
+            "x-kubernetes-validations": [
+              {
+                "message": "mode 'Stateless' or 'StatelessST' requires messageVersion to be 'V2.0'",
+                "rule": "!has(self.mode) || self.mode == 'None' || (has(self.messageVersion) && self.messageVersion == 'V2.0')"
+              },
+              {
+                "message": "sendNativeHistograms cannot be false when mode is 'Stateless' or 'StatelessST'",
+                "rule": "!has(self.mode) || self.mode == 'None' || !has(self.sendNativeHistograms) || self.sendNativeHistograms"
+              }
+            ]
           },
           "type": "array"
         },

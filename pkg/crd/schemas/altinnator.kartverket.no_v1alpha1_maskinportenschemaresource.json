@@ -1,0 +1,278 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "MaskinportenSchemaResource is a resource of type MaskinportenSchema in Altinn's Resource Registry.",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "MaskinportenSchemaResourceSpec defines the desired state of MaskinportenSchemaResource.",
+      "properties": {
+        "contactPoints": {
+          "description": "ContactPoints are where to get help with the resource.",
+          "items": {
+            "description": "ContactPoint is a way to get help with the resource. Altinn may show contact points in service catalogues,\nsee https://docs.altinn.studio/en/authorization/guides/resource-owner/create-resource-resource-admin/.",
+            "properties": {
+              "category": {
+                "description": "Category is a heading for the contact point's other fields that says what they are for,\nsuch as \"User support\", \"Feedback\" or \"Chat with us\".",
+                "type": "string"
+              },
+              "contactPage": {
+                "description": "ContactPage is a link to a web page with contact information.",
+                "maxLength": 255,
+                "pattern": "^https?://[^\\s/$.?#][^\\s]*$",
+                "type": "string"
+              },
+              "email": {
+                "description": "Email is an email address to contact.",
+                "format": "email",
+                "type": "string"
+              },
+              "telephone": {
+                "description": "Telephone is a phone number to call.",
+                "pattern": "^\\+?[0-9 ()-]*[0-9][0-9 ()-]*$",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "delegationDescription": {
+          "description": "DelegationDescription says what is given when access is delegated.",
+          "properties": {
+            "en": {
+              "description": "En is the text in English.",
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "nb": {
+              "description": "Nb is the text in Norwegian Bokmål.",
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "nn": {
+              "description": "Nn is the text in Norwegian Nynorsk.",
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "en",
+            "nb",
+            "nn"
+          ],
+          "type": "object"
+        },
+        "deletionPolicy": {
+          "default": "Retain",
+          "description": "DeletionPolicy says what happens to the resource in Altinn when the MaskinportenSchemaResource is deleted.\nRetain leaves it in Altinn as it is, so it can be managed again, for instance from another namespace.\nWithdraw withdraws it in Altinn, so it can no longer be delegated and its id can never be used again.",
+          "enum": [
+            "Retain",
+            "Withdraw"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "description": "Description says what the resource is.",
+          "properties": {
+            "en": {
+              "description": "En is the text in English.",
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "nb": {
+              "description": "Nb is the text in Norwegian Bokmål.",
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "nn": {
+              "description": "Nn is the text in Norwegian Nynorsk.",
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "en",
+            "nb",
+            "nn"
+          ],
+          "type": "object"
+        },
+        "homepage": {
+          "description": "Homepage is a web page about the resource.",
+          "maxLength": 255,
+          "pattern": "^https?://[^\\s/$.?#][^\\s]*$",
+          "type": "string"
+        },
+        "keywords": {
+          "description": "Keywords are words to find the resource by in Altinn.",
+          "items": {
+            "description": "Keyword is a word to find the resource by in Altinn.",
+            "properties": {
+              "language": {
+                "description": "Language is the language the word is in, such as nb, nn or en.",
+                "type": "string"
+              },
+              "word": {
+                "description": "Word is the keyword itself.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "resourceId": {
+          "description": "ResourceID is the resource's identifier in Altinn. It cannot be changed once applied,\nand it cannot start with app_ or se_, which Altinn keeps for Altinn Studio apps and Altinn 2 services.",
+          "pattern": "^[a-z0-9_-]{4,}$",
+          "type": "string",
+          "x-kubernetes-validations": [
+            {
+              "message": "resourceId cannot be changed",
+              "rule": "self == oldSelf"
+            },
+            {
+              "message": "resourceId cannot start with app_ or se_ as these prefixes are used by Altinn Studio apps and Altinn 2 services",
+              "rule": "!self.startsWith('app_') && !self.startsWith('se_')"
+            }
+          ]
+        },
+        "scopes": {
+          "description": "Scopes are the Maskinporten scopes the resource gives access to. No OAuth scope can contain whitespace.",
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array",
+          "x-kubernetes-list-type": "set"
+        },
+        "title": {
+          "description": "Title is the resource's name in Altinn.",
+          "properties": {
+            "en": {
+              "description": "En is the text in English.",
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "nb": {
+              "description": "Nb is the text in Norwegian Bokmål.",
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "nn": {
+              "description": "Nn is the text in Norwegian Nynorsk.",
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "en",
+            "nb",
+            "nn"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "delegationDescription",
+        "description",
+        "resourceId",
+        "scopes",
+        "title"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "description": "MaskinportenSchemaResourceStatus defines the observed state of MaskinportenSchemaResource.",
+      "properties": {
+        "conditions": {
+          "description": "Conditions say whether the resource in Altinn matches the spec, and why not when it doesn't.",
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "synchronizationTime": {
+          "description": "SynchronizationTime is when the resource in Altinn was last made to match the spec.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "spec"
+  ],
+  "type": "object",
+  "x-kubernetes-group-version-kind": [
+    {
+      "group": "altinnator.kartverket.no",
+      "kind": "MaskinportenSchemaResource",
+      "version": "v1alpha1"
+    }
+  ]
+}
