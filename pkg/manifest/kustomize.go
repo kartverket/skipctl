@@ -61,6 +61,18 @@ func (r *KustomizeRenderer) addDivider() {
 }
 
 func (r *KustomizeRenderer) Render(file *Document, fs ...filesys.FileSystem) error {
+	yaml, err := r.Build(file, fs...)
+	if err != nil {
+		return err
+	}
+
+	r.addDivider()
+	r.output.Info(string(yaml))
+	return nil
+}
+
+// Build runs kustomize on the directory of the given kustomization file and returns the resulting YAML.
+func (r *KustomizeRenderer) Build(file *Document, fs ...filesys.FileSystem) ([]byte, error) {
 	kustomizeDir := filepath.Dir(file.Name)
 
 	var currentFs = r.fs // use the default filesystem, or git filesystem
@@ -70,16 +82,13 @@ func (r *KustomizeRenderer) Render(file *Document, fs ...filesys.FileSystem) err
 
 	resMap, err := r.kustomizer.Run(currentFs, kustomizeDir)
 	if err != nil {
-		return fmt.Errorf("kustomize build %q: %w", file.Name, err)
+		return nil, fmt.Errorf("kustomize build %q: %w", file.Name, err)
 	}
-	yaml, yamlErr := resMap.AsYaml()
-	if yamlErr != nil {
-		return fmt.Errorf("convert kustomize output to yaml %q: %w", file.Name, yamlErr)
+	yaml, err := resMap.AsYaml()
+	if err != nil {
+		return nil, fmt.Errorf("convert kustomize output to yaml %q: %w", file.Name, err)
 	}
-
-	r.addDivider()
-	r.output.Info(string(yaml))
-	return nil
+	return yaml, nil
 }
 
 // KustomizeDiffer diffs kustomize files.
