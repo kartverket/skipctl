@@ -123,7 +123,7 @@ func (k8 *K8sValidator) processValidationResults(filename string, results []vali
 
 // initValidator initializes the Kubernetes schema validator.
 //
-// Enforces strict validation mode and loads the necessary custom K8s CRDs.
+// Enforces strict validation mode, loads the necessary custom K8s CRDs and skips CustomResourceDefinitions.
 func initValidator(tempDir string) validator.Validator {
 	log := logging.Logger()
 
@@ -146,7 +146,12 @@ func initValidator(tempDir string) validator.Validator {
 		schemaLocations = append(schemaLocations, extraSchemaLoc)
 	}
 
-	v, err := validator.New(schemaLocations, validator.Opts{Strict: true})
+	v, err := validator.New(schemaLocations, validator.Opts{
+		Strict: true,
+		// There is no standalone schema for CustomResourceDefinition in yannh/kubernetes-json-schema. Custom resources
+		// are still validated against their own schemas, only the definitions themselves are skipped.
+		SkipKinds: map[string]struct{}{"apiextensions.k8s.io/v1/CustomResourceDefinition": {}},
+	})
 	if err != nil {
 		log.Error("Failed to initialize K8s validator", "error", err)
 		return nil
