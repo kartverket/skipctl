@@ -1826,6 +1826,36 @@
           },
           "type": "object"
         },
+        "autoGomemlimit": {
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "ratio": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+              "x-kubernetes-int-or-string": true
+            },
+            "refreshInterval": {
+              "pattern": "^(0|(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$",
+              "type": "string"
+            }
+          },
+          "type": "object",
+          "x-kubernetes-validations": [
+            {
+              "message": "ratio must be greater than 0 and less than or equal to 1",
+              "rule": "!has(self.ratio) || (quantity(string(self.ratio)).compareTo(quantity('0')) > 0 && quantity(string(self.ratio)).compareTo(quantity('1')) <= 0)"
+            }
+          ]
+        },
         "automountServiceAccountToken": {
           "type": "boolean"
         },
@@ -6831,6 +6861,16 @@
         },
         "web": {
           "properties": {
+            "corsOrigin": {
+              "minLength": 1,
+              "type": "string",
+              "x-kubernetes-validations": [
+                {
+                  "message": "corsOrigin must be a valid regular expression",
+                  "rule": "''.matches('^(?:'+self+')$') || !''.matches('^(?:'+self+')$')"
+                }
+              ]
+            },
             "getConcurrency": {
               "format": "int32",
               "minimum": 0,
