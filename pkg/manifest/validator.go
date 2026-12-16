@@ -10,7 +10,7 @@ import (
 
 type Validator struct {
 	k8s        *K8sValidator
-	kustomize  *KustomizeRenderer // only used to build kustomizations, its output logger is discarded
+	kustomize  *KustomizeRenderer // output is discarded, only Build is used
 	res        *ValidateResult
 	outputJSON bool
 }
@@ -86,7 +86,6 @@ func (v *Validator) validateYaml(d *Document) error {
 	return jerr
 }
 
-// validateKustomize builds the kustomization and validates the resulting resources.
 func (v *Validator) validateKustomize(d *Document) error {
 	content, err := v.kustomize.Build(d)
 	if err != nil {

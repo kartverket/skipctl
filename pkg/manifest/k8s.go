@@ -123,7 +123,7 @@ func (k8 *K8sValidator) processValidationResults(filename string, results []vali
 
 // initValidator initializes the Kubernetes schema validator.
 //
-// Enforces strict validation mode and loads the necessary custom K8s CRDs.
+// Enforces strict validation mode, loads the necessary custom K8s CRDs and skips CustomResourceDefinitions.
 func initValidator(tempDir string) validator.Validator {
 	log := logging.Logger()
 
