@@ -14,15 +14,19 @@ import (
 )
 
 var (
-	tempDir      string
-	validatePath string
-	validateCmd  = &cobra.Command{
+	tempDir           string
+	validatePath      string
+	validateKustomize bool
+	validateCmd       = &cobra.Command{
 		Use:     "validate [path]",
 		Aliases: []string{"v"},
 		Short:   "Validate manifest files against well-known Kubernetes schemas",
-		Long:    fmt.Sprintf("Recursively validates %s files in the specified path", strings.Join(constants.ManifestSuffixes, ", ")),
-		RunE:    runValidate,
-		Args:    cobra.MaximumNArgs(1),
+		Long: fmt.Sprintf(`Recursively validates %s files in the specified path.
+
+To validate kustomize apps, set the --kustomize flag. Every kustomization is then built, and the resulting
+resources are validated. If the --kustomize flag is not set, kustomize apps will be skipped!`, strings.Join(constants.ManifestSuffixes, ", ")),
+		RunE: runValidate,
+		Args: cobra.MaximumNArgs(1),
 		// SilenceErrors and SilenceUsage are set to true to prevent Cobra from printing errors and usage messages automatically.
 		// This allows for custom error handling and logging within the command's execution logic.
 		SilenceErrors: true,
@@ -36,6 +40,9 @@ func runValidate(_ *cobra.Command, args []string) error {
 	if err != nil {
 		log.Error("Error collecting files", "error", err.Error())
 		return err
+	}
+	if !validateKustomize {
+		manifestFiles = excludeKustomizations(manifestFiles)
 	}
 	if len(manifestFiles) == 0 {
 		log.Info("No manifests found.")
@@ -86,6 +93,20 @@ func runValidate(_ *cobra.Command, args []string) error {
 func init() {
 	manifestCmd.AddCommand(validateCmd)
 	validateCmd.Flags().StringVarP(&validatePath, "path", "p", "", "path to validate (default: current directory)")
+	validateCmd.Flags().BoolVar(&validateKustomize, "kustomize", false, "build and validate kustomize apps, if not set kustomize apps will be skipped (default false)")
+}
+
+func excludeKustomizations(documents []*manifest.Document) []*manifest.Document {
+	kept := make([]*manifest.Document, 0, len(documents))
+	for _, d := range documents {
+		if d.Extension != constants.ManifestKustomizeYaml && d.Extension != constants.ManifestKustomizeYml {
+			kept = append(kept, d)
+		}
+	}
+	if skipped := len(documents) - len(kept); skipped > 0 {
+		log.Warn("skipped kustomize apps, use --kustomize to validate them", "count", skipped)
+	}
+	return kept
 }
 
 func cleanUp() {

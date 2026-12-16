@@ -154,6 +154,14 @@ Returns status code `1` if there are failures or `0` for successful validation
 skipctl manifests validate <pathname>
 ```
 
+To also validate kustomize apps, use the `--kustomize` flag. Every `kustomization.yaml`/`kustomization.yml` found
+is then built, and the resulting resources are validated. A kustomization that fails to build is reported as an error.
+Without the flag, kustomize apps are skipped.
+
+```shell
+skipctl manifests validate <pathname> --kustomize
+```
+
 ## Analytics & Privacy
 
 `skipctl` collects anonymous usage analytics by **default** to help us understand how the tool is being used and improve the user experience.
