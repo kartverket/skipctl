@@ -232,3 +232,34 @@ func writeFile(t *testing.T, path, content string) {
 	t.Helper()
 	require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
 }
+
+func TestValidateManifestSkipsCustomResourceDefinition(t *testing.T) {
+	// The CRD is skipped, while the custom resource next to it is still validated.
+	manifests := `
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.example.com
+spec:
+  group: example.com
+---
+apiVersion: skiperator.kartverket.no/v1alpha1
+kind: Application
+metadata:
+  name: invalid-manifest
+  namespace: devex
+spec:
+  image: "kartverket/example"
+`
+
+	doc := newTestDocument(manifests, "crd.yaml")
+	validator := NewValidator(t.TempDir(), true)
+	err := validator.ValidateManifest(doc)
+	result := validator.GetResults()
+
+	require.Error(t, err, "expected error for the invalid Application")
+	assert.Equal(t, 0, result.ErrorCount, "unexpected result.ErrorCount")
+	assert.Equal(t, 1, result.InvalidCount, "unexpected result.InvalidCount")
+	assert.Equal(t, 1, result.SkippedCount, "unexpected result.SkippedCount")
+	assert.Equal(t, 0, result.ValidCount, "unexpected result.ValidCount")
+}

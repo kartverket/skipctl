@@ -144,6 +144,7 @@ Validates manifest files (in either `.jsonnet` or `.yaml` format) against releva
 including CRDs defined in [Skiperator](https://github.com/kartverket/skiperator), [Ztoperator](https://github.com/kartverket/ztoperator) 
 and [Accesserator](https://github.com/kartverket/accesserator). 
 The complete list of supported CRDs can be viewed [here](./pkg/crd/schemas).
+`CustomResourceDefinition` resources themselves are skipped, since no schema is available for them.
 
 The API references for Skiperator and Ztoperator can be found in the SKIP docs, 
 respectively [here](https://skip.kartverket.no/docs/applikasjon-utrulling/skiperator/api-docs) and [here](https://skip.kartverket.no/docs/applikasjon-utrulling/tilgangsstyring/ztoperator/api-docs).
