@@ -1,6 +1,8 @@
 package manifest
 
 import (
+	"log/slog"
+
 	"github.com/google/go-jsonnet"
 	"github.com/kartverket/skipctl/pkg/constants"
 	"github.com/kartverket/skipctl/pkg/logging"
@@ -8,6 +10,7 @@ import (
 
 type Validator struct {
 	k8s        *K8sValidator
+	kustomize  *KustomizeRenderer // output is discarded, only Build is used
 	res        *ValidateResult
 	outputJSON bool
 }
@@ -15,6 +18,7 @@ type Validator struct {
 func NewValidator(tempDir string, outputJSON bool) *Validator {
 	return &Validator{
 		k8s:        NewK8sValidator(tempDir),
+		kustomize:  NewKustomizeRenderer(slog.New(slog.DiscardHandler), false),
 		res:        &ValidateResult{},
 		outputJSON: outputJSON,
 	}
@@ -30,6 +34,11 @@ func (v *Validator) ValidateManifest(file *Document) error {
 	case constants.ManifestSuffixYaml, constants.ManifestSuffixYml:
 		if yerr := v.validateYaml(file); yerr != nil {
 			return yerr
+		}
+		return nil
+	case constants.ManifestKustomizeYaml, constants.ManifestKustomizeYml:
+		if kerr := v.validateKustomize(file); kerr != nil {
+			return kerr
 		}
 		return nil
 	}
@@ -76,6 +85,26 @@ func (v *Validator) validateYaml(d *Document) error {
 	v.countValidateRes(&result)
 	return jerr
 }
+
+func (v *Validator) validateKustomize(d *Document) error {
+	content, err := v.kustomize.Build(d)
+	if err != nil {
+		v.res.ErrorCount++
+		logging.LogValidationErrors(d.Name, nil, err, v.outputJSON)
+		return err
+	}
+
+	result, results, kerr := v.k8s.validateK8sSchema(d.Name, string(content))
+
+	// Log validation errors for each result
+	for _, r := range results {
+		logging.LogValidationErrors(d.Name, r.ValidationErrors, r.Err, v.outputJSON)
+	}
+
+	v.countValidateRes(&result)
+	return kerr
+}
+
 func (v *Validator) countValidateRes(result *ValidateResult) {
 	v.res.ErrorCount += result.ErrorCount
 	v.res.InvalidCount += result.InvalidCount
